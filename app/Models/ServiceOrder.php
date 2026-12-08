@@ -16,7 +16,8 @@ class ServiceOrder extends Model
         'complaint',
         'status',
         'labor_fee',
-        'total_fee'
+        'total_fee',
+        'customer_id'
     ];
 
     public function user()
@@ -28,4 +29,10 @@ class ServiceOrder extends Model
     {
         return $this->hasMany(ServicePartUsed::class, 'service_id', 'service_id');
     }
+
+    public function customer()
+    {
+    return $this->belongsTo(Customer::class, 'customer_id', 'customer_id');
+    }
+
 }

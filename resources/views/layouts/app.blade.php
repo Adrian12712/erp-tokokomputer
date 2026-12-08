@@ -43,6 +43,10 @@
                         <i class="fa-solid fa-chart-line w-5"></i>
                         <span>Dashboard</span>
                     </a>
+                    <a href="{{ route('hr.index') }}" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-slate-700 hover:text-white transition {{ request()->routeIs('hr.*') ? 'bg-blue-600 text-white font-semibold' : '' }}">
+                    <i class="fa-solid fa-id-card-clip w-5"></i>
+                    <span>HR & Absensi</span>
+                    </a>
 
                     @php $role = Auth::user()->role_code; @endphp
 
@@ -57,6 +61,10 @@
                             <i class="fa-solid fa-sliders w-4 text-center"></i>
                             <span>Pengaturan Toko</span>
                         </a>
+                        <a href="{{ route('audit.index') }}" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-slate-700 hover:text-white transition {{ request()->routeIs('audit.*') ? 'bg-blue-600 text-white font-semibold' : '' }}">
+                            <i class="fa-solid fa-clock-rotate-left w-5"></i>
+                            <span>Audit Log Sistem</span>
+                        </a>
                     @endif
 
                     <!-- Menu MANAGER -->
@@ -70,6 +78,10 @@
                             <i class="fa-solid fa-user-check w-5"></i>
                             <span>Persetujuan (Approval)</span>
                         </a>
+                        <a href="{{ route('finance.index') }}" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-slate-700 hover:text-white transition {{ request()->routeIs('finance.*') ? 'bg-blue-600 text-white font-semibold' : '' }}">
+                        <i class="fa-solid fa-wallet w-5"></i>
+                        <span>Keuangan & Utang PO</span>
+                        </a>
                     @endif
 
                     <!-- Menu KASIR -->
@@ -82,6 +94,10 @@
                         <a href="{{ route('warranty.index') }}" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-slate-700 hover:text-white transition {{ request()->routeIs('warranty.*') ? 'bg-blue-600 text-white font-semibold' : '' }}">
                             <i class="fa-solid fa-barcode w-5"></i>
                             <span>Cek Garansi (SN)</span>
+                        </a>
+                        <a href="{{ route('customers.index') }}" class="flex items-center space-x-3 px-3 py-2 rounded-lg hover:bg-slate-700 hover:text-white transition {{ request()->routeIs('customers.*') ? 'bg-blue-600 text-white font-semibold' : '' }}">
+                            <i class="fa-solid fa-address-book w-5"></i>
+                            <span>Pelanggan (CRM)</span>
                         </a>
                     @endif
 

@@ -45,11 +45,29 @@
         <form action="{{ route('pos.store') }}" method="POST" id="posForm" class="flex flex-col h-full justify-between space-y-4">
             @csrf
             <div>
-                <div class="border-b pb-3 mb-3">
+                <div class="border-b pb-3 mb-3 space-y-2">
                     <h3 class="font-bold text-gray-800 text-base">Keranjang Transaksi</h3>
-                    <div class="grid grid-cols-2 gap-2 mt-2">
-                        <input type="text" name="customer_name" placeholder="Nama Pelanggan" value="Umum" required class="border p-1.5 rounded text-xs font-bold">
-                        <select name="payment_method" required class="border p-1.5 rounded text-xs font-bold">
+
+                    <!-- Dropdown Pelanggan CRM -->
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Pelanggan Terdaftar (CRM)</label>
+                        <select name="customer_id" id="crmCustomerSelect" onchange="syncCrmCustomer(this)"
+                            class="w-full border border-slate-300 bg-slate-50 p-1.5 rounded text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-600">
+                            <option value="" data-name="Umum">-- Pelanggan Umum / Walk-in --</option>
+                            @foreach($customers as $cust)
+                                <option value="{{ $cust->customer_id }}" data-name="{{ $cust->name }}">
+                                    {{ $cust->customer_code }} - {{ $cust->name }} ({{ $cust->segment }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Nama Manual / Otomatis & Metode Bayar -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" name="customer_name" id="customerNameInput" placeholder="Nama Pelanggan" value="Umum" required
+                            class="border border-slate-300 p-1.5 rounded text-xs font-bold focus:outline-none focus:border-emerald-600">
+                        <select name="payment_method" required
+                            class="border border-slate-300 p-1.5 rounded text-xs font-bold focus:outline-none focus:border-emerald-600">
                             <option value="Cash">Cash (Tunai)</option>
                             <option value="QRIS">QRIS</option>
                             <option value="Transfer">Transfer Bank</option>
@@ -168,6 +186,22 @@ function renderCart() {
     });
 
     document.getElementById('grandTotal').innerText = 'Rp ' + total.toLocaleString('id-ID');
+}
+
+function syncCrmCustomer(select) {
+    const selectedOption = select.options[select.selectedIndex];
+    const nameInput = document.getElementById('customerNameInput');
+    const custName = selectedOption.getAttribute('data-name') || 'Umum';
+
+    nameInput.value = custName;
+    if (select.value !== '') {
+        nameInput.setAttribute('readonly', true);
+        nameInput.classList.add('bg-slate-100', 'text-slate-500');
+    } else {
+        nameInput.removeAttribute('readonly');
+        nameInput.classList.remove('bg-slate-100', 'text-slate-500');
+        nameInput.focus();
+    }
 }
 </script>
 @endsection
