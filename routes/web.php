@@ -41,6 +41,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/dashboard/chart', [DashboardController::class, 'chartApi'])->name('dashboard.chartApi');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/warranty', [WarrantyController::class, 'index'])->name('warranty.index');
+    Route::post('/approvals/request', [ManagerController::class, 'storeApprovalRequest'])->name('approvals.request');
+
 
     // --- Group 1: System Administrator (Khusus ADMIN) ---
     Route::middleware('role:ADMIN')->group(function () {
@@ -58,11 +60,13 @@ Route::middleware('auth')->group(function () {
     // --- Group 2: Executive & Manager (ADMIN, MANAGER) ---
     Route::middleware('role:ADMIN,MANAGER')->group(function () {
         Route::get('/manager/reports', [ReportController::class, 'index'])->name('manager.reports');
-        Route::get('/manager/approvals', [ManagerController::class, 'approvals'])->name('manager.approvals');
         Route::post('/manager/approvals/{id}/update', [ManagerController::class, 'updateStatus'])->name('manager.approvals.update');
         Route::get('/manager/finance', [FinanceController::class, 'index'])->name('finance.index');
         Route::post('/manager/finance/expenses', [FinanceController::class, 'storeExpense'])->name('finance.expenses.store');
         Route::post('/manager/finance/po/{id}/pay', [FinanceController::class, 'payPurchaseOrder'])->name('finance.po.pay');
+        Route::get('/manager/approvals', [ManagerController::class, 'approvals'])->name('manager.approvals');
+    Route::post('/manager/approvals/{id}/approve', [ManagerController::class, 'approve'])->name('manager.approvals.approve');
+    Route::post('/manager/approvals/{id}/reject', [ManagerController::class, 'reject'])->name('manager.approvals.reject');
     });
 
     // --- Group 3: Master Data & Pengadaan Gudang (ADMIN, GUDANG, MANAGER) ---

@@ -63,9 +63,28 @@
             </tbody>
         </table>
 
-        <div class="border-t pt-4 flex justify-between items-center text-sm font-bold">
-            <span>TOTAL PEMBAYARAN:</span>
-            <span class="text-green-700 text-lg font-mono">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
+        @php
+            $subtotal = $order->items->sum(fn($item) => $item->sell_price * $item->qty);
+            $discountAmount = max(0, $subtotal - $order->total_amount);
+            $discountPercent = $subtotal > 0 ? round(($discountAmount / $subtotal) * 100, 1) : 0;
+        @endphp
+
+        <div class="border-t pt-4 space-y-2">
+            @if($discountAmount > 0)
+                <div class="flex justify-between items-center text-xs text-gray-500">
+                    <span class="font-semibold">SUBTOTAL:</span>
+                    <span class="font-mono font-semibold">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
+                </div>
+                <div class="flex justify-between items-center text-xs text-rose-600">
+                    <span class="font-semibold">DISKON ({{ $discountPercent }}%):</span>
+                    <span class="font-mono font-semibold">- Rp {{ number_format($discountAmount, 0, ',', '.') }}</span>
+                </div>
+            @endif
+
+            <div class="flex justify-between items-center text-sm font-bold {{ $discountAmount > 0 ? 'border-t pt-2' : '' }}">
+                <span>TOTAL PEMBAYARAN:</span>
+                <span class="text-green-700 text-lg font-mono">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
+            </div>
         </div>
 
         <div class="border-t pt-4 text-[10px] text-gray-400 text-center space-y-1">

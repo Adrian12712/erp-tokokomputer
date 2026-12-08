@@ -3,6 +3,34 @@
 @section('title', 'Point of Sale (POS) & Rakit PC')
 
 @section('content')
+@if(session('warning'))
+    <div class="mb-4 rounded-xl bg-amber-50 border border-amber-300 p-4 text-xs text-amber-800 flex items-center justify-between shadow-sm">
+        <div>
+            <i class="fa-solid fa-triangle-exclamation mr-2 text-amber-600"></i>
+            <span class="font-semibold">{{ session('warning') }}</span>
+        </div>
+    </div>
+@endif
+
+@if(session('success'))
+    <div class="mb-4 rounded-xl bg-emerald-50 border border-emerald-300 p-4 text-xs text-emerald-800 flex items-center justify-between shadow-sm">
+        <div>
+            <i class="fa-solid fa-circle-check mr-2 text-emerald-600"></i>
+            <span class="font-semibold">{{ session('success') }}</span>
+        </div>
+    </div>
+@endif
+
+@if($errors->any())
+    <div class="mb-4 rounded-xl bg-red-50 border border-red-300 p-4 text-xs text-red-700 shadow-sm">
+        <ul class="list-disc pl-5 space-y-1">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <!-- Katalog Produk (Kiri) -->
     <div class="lg:col-span-2 space-y-4">
@@ -31,7 +59,7 @@
                 </div>
                 <div class="mt-3 flex justify-between items-center border-t pt-2">
                     <span class="font-bold text-xs text-green-700">Rp {{ number_format($p->sell_price, 0, ',', '.') }}</span>
-                    <button class="bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white p-1 rounded-lg transition text-xs">
+                    <button type="button" class="bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white p-1 rounded-lg transition text-xs">
                         <i class="fa-solid fa-cart-plus"></i>
                     </button>
                 </div>
@@ -42,10 +70,10 @@
 
     <!-- Keranjang Penjualan (Kanan) -->
     <div class="bg-white p-5 rounded-xl shadow-sm border flex flex-col justify-between h-[calc(100vh-120px)] sticky top-4">
-        <form action="{{ route('pos.store') }}" method="POST" id="posForm" class="flex flex-col h-full justify-between space-y-4">
+        <form action="{{ route('pos.store') }}" method="POST" id="posForm" class="flex flex-col h-full justify-between space-y-3 overflow-hidden">
             @csrf
-            <div>
-                <div class="border-b pb-3 mb-3 space-y-2">
+            <div class="flex flex-col flex-1 overflow-hidden">
+                <div class="border-b pb-3 mb-3 space-y-2 shrink-0">
                     <h3 class="font-bold text-gray-800 text-base">Keranjang Transaksi</h3>
 
                     <!-- Dropdown Pelanggan CRM -->
@@ -77,19 +105,42 @@
                 </div>
 
                 <!-- List Item Keranjang -->
-                <div id="cartList" class="space-y-3 overflow-y-auto max-h-[350px] pr-1">
+                <div id="cartList" class="space-y-3 overflow-y-auto flex-1 pr-1">
                     <div id="emptyCart" class="text-center py-10 text-gray-400 text-xs">
                         Keranjang masih kosong.<br>Klik item produk di sebelah kiri untuk menambahkan.
                     </div>
                 </div>
             </div>
 
-            <!-- Total & Button Checkout -->
-            <div class="border-t pt-3 space-y-3 bg-white">
-                <div class="flex justify-between items-center">
+            <!-- Subtotal, Diskon, Total & Button Checkout -->
+            <div class="border-t border-slate-200 pt-3 space-y-2.5 bg-white shrink-0">
+                <div class="flex justify-between text-xs text-slate-600">
+                    <span>Subtotal</span>
+                    <span id="subtotalDisplay" class="font-semibold">Rp 0</span>
+                </div>
+
+                <div>
+                    <label for="discountInput" class="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+                        Diskon Khusus (Rp)
+                    </label>
+                    <input type="number"
+                           name="discount"
+                           id="discountInput"
+                           min="0"
+                           value="0"
+                           oninput="updateGrandTotal()"
+                           placeholder="0"
+                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold focus:border-blue-500 focus:outline-none">
+                    <p id="discountWarning" class="hidden text-[11px] text-amber-600 font-semibold mt-1">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i> Diskon di atas 10% akan dikirim ke Otorisasi Manager.
+                    </p>
+                </div>
+
+                <div class="flex justify-between items-center pt-1 border-t">
                     <span class="text-xs font-bold text-gray-600 uppercase">Total Bayar:</span>
                     <span id="grandTotal" class="text-xl font-extrabold text-green-700">Rp 0</span>
                 </div>
+
                 <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-lg text-xs transition flex justify-center items-center space-x-2">
                     <i class="fa-solid fa-print"></i>
                     <span>Proses & Cetak Nota</span>
@@ -101,6 +152,7 @@
 
 <script>
 let cart = {};
+let currentSubtotal = 0;
 
 function filterProducts() {
     const q = document.getElementById('searchProduct').value.toLowerCase();
@@ -119,7 +171,7 @@ function addToCart(product) {
             id: product.product_id,
             code: product.product_code,
             name: product.product_name,
-            price: product.sell_price,
+            price: parseFloat(product.sell_price),
             has_sn: product.has_sn,
             serials: product.serials || [],
             qty: 1,
@@ -142,7 +194,8 @@ function renderCart() {
 
     if (keys.length === 0) {
         container.innerHTML = '<div class="text-center py-10 text-gray-400 text-xs">Keranjang masih kosong.<br>Klik item produk di sebelah kiri untuk menambahkan.</div>';
-        document.getElementById('grandTotal').innerText = 'Rp 0';
+        currentSubtotal = 0;
+        updateGrandTotal();
         return;
     }
 
@@ -185,7 +238,36 @@ function renderCart() {
         container.appendChild(div);
     });
 
-    document.getElementById('grandTotal').innerText = 'Rp ' + total.toLocaleString('id-ID');
+    currentSubtotal = total;
+    updateGrandTotal();
+}
+
+function updateGrandTotal() {
+    const discountInput = document.getElementById('discountInput');
+    const warningEl = document.getElementById('discountWarning');
+    const subtotalEl = document.getElementById('subtotalDisplay');
+    const totalEl = document.getElementById('grandTotal');
+
+    let discount = parseFloat(discountInput?.value || 0);
+    if (isNaN(discount) || discount < 0) discount = 0;
+
+    const grandTotal = Math.max(0, currentSubtotal - discount);
+    const discountPercent = currentSubtotal > 0 ? (discount / currentSubtotal) * 100 : 0;
+
+    if (subtotalEl) {
+        subtotalEl.textContent = 'Rp ' + currentSubtotal.toLocaleString('id-ID');
+    }
+    if (totalEl) {
+        totalEl.textContent = 'Rp ' + grandTotal.toLocaleString('id-ID');
+    }
+
+    if (warningEl) {
+        if (discountPercent > 10) {
+            warningEl.classList.remove('hidden');
+        } else {
+            warningEl.classList.add('hidden');
+        }
+    }
 }
 
 function syncCrmCustomer(select) {
