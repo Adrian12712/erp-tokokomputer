@@ -52,6 +52,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/audit-logs', [AuditLogController::class, 'index'])->name('audit.index');
         Route::get('/admin/settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('/admin/settings', [SettingController::class, 'update'])->name('settings.update');
+        
     });
 
     // --- Group 2: Executive & Manager (ADMIN, MANAGER) ---
